@@ -1,0 +1,47 @@
+#!/bin/sh
+# mango-osk — on-screen keyboard toggle for wvkbd.
+# Used by mango.conf:
+#   switchbind=tablet_on,spawn,mango-osk start
+#   switchbind=tablet_off,spawn,mango-osk stop
+#   bind = SUPER,slash,spawn,mango-osk toggle
+#
+# wvkbd facts: SIGUSR1 hides it, SIGUSR2 shows it (process stays resident).
+# --auto (uses text-input-v3 / input-method-v2, both implemented by Mango)
+# makes it appear only when the focused window has an active text field.
+#
+# NOTE: mango.conf spawn args are split on commas — keep this script's
+# invocation (and everything it runs) comma-free.
+
+BIN=wvkbd-mobintl
+STATE="${XDG_RUNTIME_DIR:-/tmp}/.mango-osk-state"
+
+running() { pgrep -x "$BIN" >/dev/null 2>&1; }
+visible() { [ "$(cat "$STATE" 2>/dev/null)" = visible ]; }
+
+show() {
+    if running; then
+        kill -USR2 $(pgrep -x "$BIN") 2>/dev/null
+    else
+        $BIN --auto >/dev/null 2>&1 &
+    fi
+    echo visible > "$STATE"
+}
+
+hide() {
+    if running; then
+        kill -USR1 $(pgrep -x "$BIN") 2>/dev/null
+    fi
+    echo hidden > "$STATE"
+}
+
+case "$1" in
+    start|show)  show ;;
+    stop|hide)   hide ;;
+    toggle)
+        if running && visible; then hide; else show; fi
+        ;;
+    *)
+        echo "usage: mango-osk {start|stop|show|hide|toggle}" >&2
+        exit 1
+        ;;
+esac

@@ -45,6 +45,11 @@
     executable = true;
   };
 
+  home.file.".local/bin/mango-osk" = {
+    source = ./mango/mango-osk;
+    executable = true;
+  };
+
   home.file.".local/bin/screenshot" = {
     source = ./mango/screenshot;
     executable = true;

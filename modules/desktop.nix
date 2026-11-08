@@ -69,6 +69,7 @@
     wl-clip-persist
     wl-clipboard
     wlr-randr
+    wvkbd
     xdg-desktop-portal
     xdg-desktop-portal-gtk
     xdg-desktop-portal-wlr
