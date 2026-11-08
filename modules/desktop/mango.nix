@@ -55,14 +55,19 @@
     executable = true;
   };
 
-  # ── Symlink mango.conf so the repo copy is authoritative ──────────────
+  # ── Symlink repo mango configs so they are authoritative ───────────
   # Runs after writeBoundary so it overrides any Nix store symlink created
   # by the upstream mangowm HM module.  Direct symlink (bypasses the Nix
   # store) so the config watcher sees mtime changes when you edit the repo
-  # copy.  The watcher polls ~/.config/mango/mango.conf and runs
-  # `mmsg dispatch reload_config`.
+  # copy.  NOTE: do NOT use home.file for these — home.file copies the
+  # source into the Nix store at build time and links to that read-only
+  # snapshot, which is frozen until the next rebuild.  The watcher polls
+  # ~/.config/mango/*.conf and runs `mmsg dispatch reload_config`.
   home.activation.mango-conf-symlink = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    $DRY_RUN_CMD ln -sf "$HOME/nix/nixos-config/modules/desktop/mango/mango.conf" "$HOME/.config/mango/mango.conf"
+    $DRY_RUN_CMD mkdir -p "$HOME/.config/mango"
+    for f in mango.conf theme.conf; do
+      $DRY_RUN_CMD ln -sf "$HOME/nix/nixos-config/modules/desktop/mango/$f" "$HOME/.config/mango/$f"
+    done
   '';
 
   # ── Config watcher service ────────────────────────────────────────────
