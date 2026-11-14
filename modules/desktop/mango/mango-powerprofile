@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# ~/.local/bin/mango-powerprofile
+#
+# Set a power-profiles-daemon profile and surface the RESULT as a
+# notification.  Needed because `powerprofilesctl` is a bare D-Bus client:
+# it never emits a notification itself, and it exits 0 even when the
+# profile you asked for is not actually the profile that ends up active.
+#
+# Usage: mango-powerprofile <performance|balanced|power-saver>
+#        mango-powerprofile            # report current profile
+set -uo pipefail
+
+want="${1:-}"
+
+# Resolve tools from the system profile; Mango's spawn inherits a minimal
+# environment, so rely on absolute-ish lookups where it matters.
+ctl=powerprofilesctl
+send=notify-send
+
+current="$("$ctl" get 2>/dev/null)"
+
+if [ -z "$want" ]; then
+  "$send" -t 4000 "Power profile" "Active: ${current:-unknown}"
+  exit 0
+fi
+
+if ! "$ctl" set "$want" 2>/dev/null; then
+  "$send" -u critical -a mango-powerprofile "Power profile" \
+    "Could not set '$want' — profile unavailable on this platform"
+  exit 1
+fi
+
+# Re-read rather than trusting the request: PPD can hand off to an
+# inhibitor (a running RT workload, an externally-held profile lock) and
+# leave the effective profile different from what we asked for.
+sleep 0.3
+actual="$("$ctl" get 2>/dev/null)"
+
+if [ "$actual" = "$want" ]; then
+  "$send" -u low -a mango-powerprofile "Power profile" "Switched to $actual"
+else
+  "$send" -u normal -a mango-powerprofile "Power profile" \
+    "Requested '$want', but '$actual' is active"
+fi
