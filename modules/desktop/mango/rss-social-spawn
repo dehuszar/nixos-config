@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# ~/.local/bin/rss-social-spawn
+#
+# Opens three ghostty windows (nvim, pi-sbx, task live) on workspace 3.
+# Idempotent — skips windows that are already running.
+#
+# Mirrors nixos-config-spawn, but pinned to tag 3 and rooted at
+# ~/Development/rss-social.
+
+PROJECT_DIR="$HOME/Development/rss-social"
+
+all_running=true
+
+# Guard: only spawn windows that aren't already running
+if ! pgrep -f "ghostty.*--class=rss-social-nvim" >/dev/null 2>&1; then
+  all_running=false
+  ghostty --class=rss-social-nvim --title="rss-nvim" \
+    --working-directory="$PROJECT_DIR" \
+    -e nvim &
+fi
+
+if ! pgrep -f "ghostty.*--class=rss-social-sbx" >/dev/null 2>&1; then
+  all_running=false
+  ghostty --class=rss-social-sbx --title="rss-sbx" \
+    --working-directory="$PROJECT_DIR" \
+    -e bash -c "pi-sbx.sh rss-social" &
+fi
+
+# Task runner.  direnv only applies .envrc when a shell *enters* the
+# directory, and `bash -ic "..."` never reaches a prompt, so the hook would
+# never fire.  Enter the directory interactively (keeps PATH/aliases sane)
+# and let `direnv exec` load .envrc explicitly before starting the task.
+if ! pgrep -f "ghostty.*--class=rss-social-task" >/dev/null 2>&1; then
+  all_running=false
+  ghostty --class=rss-social-task --title="rss-task" \
+    --working-directory="$PROJECT_DIR" \
+    -e bash -ic "cd '$PROJECT_DIR' && direnv exec . task live" &
+fi
+
+if [ "$all_running" = true ]; then
+  # All three already running — just give mango a moment to settle
+  sleep 0.2
+else
+  # Wait for newly spawned windows to appear
+  wait
+  sleep 0.5
+fi
+
+# Switch to workspace 3 via mango's IPC (view takes a bitmask;
+# tag 3 = 1 << 2 = 4)
+mmsg dispatch view,4 2>/dev/null || true

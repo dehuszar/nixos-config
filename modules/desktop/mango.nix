@@ -40,6 +40,11 @@
     executable = true;
   };
 
+  home.file.".local/bin/rss-social-spawn" = {
+    source = ./mango/rss-social-spawn;
+    executable = true;
+  };
+
   home.file.".local/bin/mango-config-watcher" = {
     source = ./mango/mango-config-watcher;
     executable = true;
@@ -57,6 +62,13 @@
 
   home.file.".local/bin/mango-network-status" = {
     source = ./mango/mango-network-status;
+    executable = true;
+  };
+
+  # Sets a power profile and reports the EFFECTIVE profile via mako.
+  # Needed because powerprofilesctl is silent and can be overridden by PPD.
+  home.file.".local/bin/mango-powerprofile" = {
+    source = ./mango/mango-powerprofile;
     executable = true;
   };
 
