@@ -133,6 +133,7 @@ in
 {
   imports = [
     ./modules/desktop/mango.nix
+    ./modules/desktop/mako.nix
     ./modules/desktop/mangobar.nix
     ./modules/desktop/wallust.nix
     ./modules/desktop/vm-resize.nix

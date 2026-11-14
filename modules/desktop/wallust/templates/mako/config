@@ -1,0 +1,86 @@
+# =========================================================
+# mako theme — wallust TEMPLATE (this is the file you edit)
+#
+#   template: ~/.config/wallust/templates/mako/config
+#   target:   ~/nix/nixos-config/modules/desktop/mako/config
+#
+# Re-render with `wallust run <wallpaper>`; the reload-mako hook in
+# wallust.toml issues `makoctl reload`, so no restart or rebuild is needed.
+#
+# ── SYNTAX RULES (mako is strict; violations abort the whole config) ──
+# 1. NO spaces around `=`. config.c strips leading/trailing *line* whitespace
+#    only, so `anchor = top-right` yields the key "anchor ", which fails
+#    lookup with "Failed to parse option" and mako exits. Use `key=value`.
+# 2. Criteria headers are space-tokenized (criteria.c), so `[urgency = low]`
+#    breaks too — write `[urgency=low]`.
+# 3. There is NO `!=` operator. Negation exists only as a bare `!key` for
+#    boolean fields. Match "everything except the first card" by ordering:
+#    criteria are applied in file order and the LAST matching option wins,
+#    so `[grouped]` before `[group-index=0]` gives non-zero cards the dim
+#    border and card 0 the bright one.
+# 4. Colors are #RRGGBB / #RRGGBBAA only — mako has no rgba(). wallust's
+#    {{background}} expands to #rrggbb, so append the alpha byte textually:
+#    `{{background}}dd` -> `#rrggbbdd`.
+# =========================================================
+
+# ---- Geometry / placement -------------------------------------------
+# `overlay` sits above normal windows in Mango's layer shell. output is left
+# unset deliberately: eDP-1 + HDMI-A-1 should both show notifications.
+anchor=top-right
+layer=overlay
+width=420
+height=220
+outer-margin=12
+margin=8
+padding=14
+border-size=2
+border-radius=12
+
+# ---- Typography -----------------------------------------------------
+# JetBrainsMono Nerd Font is installed by modules/desktop/mangobar.nix, so the
+# family is already in the fontconfig cache at session start.
+font=JetBrainsMono Nerd Font:size=11
+text-color={{foreground}}
+text-alignment=left
+
+# ---- Body -----------------------------------------------------------
+# Slight translucency to match mangobar's rgba(...,0.2) treatment.
+# format is left at mako's default `<b>%s</b>\n%b`; overriding it here would
+# also override the grouped/hidden variants, which mako derives separately.
+background-color={{background}}dd
+border-color={{color7}}
+progress-color=over {{color3}}
+markup=1
+
+# ---- Behaviour ------------------------------------------------------
+default-timeout=6000
+ignore-timeout=0
+max-visible=5
+max-history=20
+# Group only true repeats (same app + same summary), so unrelated
+# notifications do not get merged just because they share an urgency level.
+group-by=app-name,summary
+sort=-time
+actions=1
+
+# ---- Criteria -------------------------------------------------------
+# Critical urgency never expires, so a failed `powerprofilesctl set` stays on
+# screen until dismissed (see ~/.local/bin/mango-powerprofile).
+[urgency=critical]
+default-timeout=0
+ignore-timeout=1
+background-color={{color1}}dd
+border-color={{color1}}
+
+# Low urgency = terse, high-frequency updates: short and quiet.
+[urgency=low]
+default-timeout=2500
+background-color={{background}}aa
+border-color={{color8}}
+
+# Grouped cards get a dim border; ordering matters, so [grouped] must come
+# BEFORE [group-index=0] for the bright border to win on the first card.
+[grouped]
+border-color={{background}}00
+[group-index=0]
+border-color={{color4}}
