@@ -99,7 +99,6 @@ in
     nss
     nssTools
     openssl
-    quickshell
     # sbctl   # uncomment with the Secure Boot block above
     wget
     yazi

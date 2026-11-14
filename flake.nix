@@ -7,10 +7,6 @@
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    quickshell = {
-      url = "github:quickshell-mirror/quickshell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     mangobar = {
       url = "github:mangowm/mangobar";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -60,7 +56,6 @@
       nixpkgs,
       home-manager,
       mangowm,
-      quickshell,
       mangobar,
       recording,
       nixvim,
