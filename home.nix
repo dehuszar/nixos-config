@@ -11,6 +11,11 @@
 }:
 
 let
+  # tldraw office — desktop app for tldraw with local files.  Not in nixpkgs;
+  # wrapped from upstream's AppImage.  See packages/tldraw-office.nix for the
+  # update procedure.
+  tldraw-office = pkgs.callPackage ./packages/tldraw-office.nix { };
+
   # Wrapper that injects Proton secrets into the sbx sandbox before running pi.
   pi-sbx = pkgs.writeShellApplication {
     name = "pi-sbx.sh";
@@ -188,6 +193,7 @@ in
     signal-desktop
     simple-scan
     thorium-reader
+    tldraw-office
     unzip
     waypaper
     wlogout
