@@ -86,11 +86,10 @@ let
   # NOTE :: other aliases may be set by their respective modules.
   # Make sure to check modules/desktop or the nixos-devtools flake if you are
   # unsure if an alias exists.
-  shellAliases = {
-    # bitwig backup steps
-    bkupBitwig = "AWS_PROFILE=wasabi rclone copy /home/sam/Bitwig\ Studio wasabi:sideffectstudios/Tracks/Bitwig\ Studio -vv --update";
-    bkupBitwigMeta = "AWS_PROFILE=wasabi rclone copy /home/sam/.BitwigStudio wasabi:sideffectstudios/Tracks/.BitwigStudio -vv --update";
 
+  # bitwig-backup / bitwig-restore live in the nixos-recording flake
+  # (nix-flakes/nixos-recording/packages/bitwig-{backup,restore}.nix).
+  shellAliases = {
     # git workflow
     ga = "git add";
     gc = "git commit";
