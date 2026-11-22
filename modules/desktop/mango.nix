@@ -72,6 +72,21 @@
     executable = true;
   };
 
+  # Locks via waylock unless already locked (guards the double-fire of
+  # the lid switchbind followed by swayidle before-sleep on suspend).
+  home.file.".local/bin/mango-lock" = {
+    source = ./mango/mango-lock;
+    executable = true;
+  };
+
+  # swayidle supervisor: idle lock + power-profile-aware DPMS timeouts.
+  # Restarted whenever PPD's ActiveProfile changes (see the script header
+  # for the tunables).
+  home.file.".local/bin/mango-idle" = {
+    source = ./mango/mango-idle;
+    executable = true;
+  };
+
   # ── Symlink repo mango configs so they are authoritative ───────────
   # Runs after writeBoundary so it overrides any Nix store symlink created
   # by the upstream mangowm HM module.  Direct symlink (bypasses the Nix
@@ -97,6 +112,27 @@
     };
     Service = {
       ExecStart = "%h/.local/bin/mango-config-watcher";
+      Restart = "always";
+      RestartSec = 2;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
+  # ── Idle lock + profile-aware DPMS ──────────────────────────────────
+  # Runs swayidle with timeouts derived from the active power profile.
+  # A proper service (rather than exec_once in mango.conf) so it starts
+  # exactly once per session, logs to the journal, and respawns if
+  # swayidle is killed.
+  systemd.user.services.mango-idle = {
+    Unit = {
+      Description = "Profile-aware swayidle supervisor (DPMS + idle lock)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "%h/.local/bin/mango-idle";
       Restart = "always";
       RestartSec = 2;
     };

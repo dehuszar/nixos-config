@@ -60,14 +60,17 @@
     qt6.qtbase
     fuzzel
     satty
+    swayidle
     slurp
     tuigreet
     wayfreeze
+    waylock
     wev
     wiremix
     wireplumber
     wl-clip-persist
     wl-clipboard
+    wlopm
     wlr-randr
     wvkbd
     xdg-desktop-portal
@@ -75,6 +78,25 @@
     xdg-desktop-portal-wlr
     yazi
   ];
+
+  # ── waylock: PAM service file + shadow read access ─────────────────
+  # A: the package installs its PAM config to $out/lib/pam.d/waylock, but
+  # NixOS PAM only reads /etc/pam.d — without this symlink every login
+  # attempt fails with pam_warn("service not found") regardless of password.
+  # nixpkgs already rewrites upstream's "system-auth" to the NixOS
+  # "login" service at build time.
+  environment.etc."pam.d/waylock".source = "${pkgs.waylock}/lib/pam.d/waylock";
+
+  # B: pam_unix validates by reading /etc/shadow (0640 root:shadow), which
+  # an unprivileged waylock cannot.  security.wrappers produces a setgid
+  # trampoline at /run/wrappers/bin/waylock; that dir is ahead of the
+  # system bin on PATH, so mango-lock/swayidle pick it up unchanged.
+  security.wrappers.waylock = {
+    source = "${pkgs.waylock}/bin/waylock";
+    owner = "root";
+    group = "shadow";
+    setgid = true;
+  };
 
   fonts.packages = with pkgs; [
     dejavu_fonts

@@ -1,0 +1,13 @@
+#!/bin/sh
+# mango-lock — lock unless the session is already locked.
+#
+# Needed because waylock is a one-shot client of ext-session-lock-v1: a
+# second instance launched while the first holds the lock will queue and
+# re-lock the session immediately after you unlock.  This happens in the
+# normal docked flow: lid close fires the switchbind, then logind suspends
+# and swayidle's before-sleep fires.
+#
+# Usage: mango-lock [waylock options...]
+
+pgrep -x waylock >/dev/null && exit 0
+exec waylock "$@"

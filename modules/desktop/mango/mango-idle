@@ -1,0 +1,95 @@
+#!/bin/sh
+# mango-idle — swayidle supervisor with power-profile-aware DPMS timeouts.
+#
+# Mango implements ext-idle-notify-v1 but has no native idle timers, so
+# swayidle does the work.  The lock timeout and before-sleep locking are
+# profile-independent; only the monitor-off (DPMS) timeout follows the
+# active power-profiles-daemon profile.
+#
+# On ActiveProfileChanged — fired by PPD itself, e.g. on AC unplug or low
+# battery, not just via mango-powerprofile — swayidle is restarted with
+# the new DPMS timeout.  A wait timeout doubles as a backstop poll, same
+# pattern as mango-auto-rotate.
+#
+# Tunables (environment):
+#   MANGO_IDLE_LOCK              idle seconds until lock   (default 1800)
+#   MANGO_IDLE_DPMS_PERFORMANCE  seconds until DPMS off    (default 2400)
+#   MANGO_IDLE_DPMS_BALANCED     seconds until DPMS off    (default 1200)
+#   MANGO_IDLE_DPMS_POWER_SAVER  seconds until DPMS off    (default 600)
+#   MANGO_IDLE_SIGNAL_WAIT       profile-change wait, sec  (default 30)
+
+set -u
+
+LOCK_TIMEOUT="${MANGO_IDLE_LOCK:-1800}"
+PERFORMANCE_DPMS="${MANGO_IDLE_DPMS_PERFORMANCE:-2400}"
+BALANCED_DPMS="${MANGO_IDLE_DPMS_BALANCED:-1200}"
+SAVER_DPMS="${MANGO_IDLE_DPMS_POWER_SAVER:-600}"
+SIGNAL_WAIT="${MANGO_IDLE_SIGNAL_WAIT:-30}"
+
+# power-profiles-daemon D-Bus API
+PPD_SVC=org.freedesktop.UPower.PowerProfiles
+PPD_PATH=/org/freedesktop/UPower/PowerProfiles
+PPD_IFACE=org.freedesktop.UPower.PowerProfiles
+
+log() { echo "mango-idle: $*" >&2; }
+
+dpms_for() {
+    case "$1" in
+        performance) echo "$PERFORMANCE_DPMS" ;;
+        power-saver) echo "$SAVER_DPMS" ;;
+        *)           echo "$BALANCED_DPMS" ;;
+    esac
+}
+
+# powerprofilesctl is silent-but-golden here: fall back to balanced if
+# PPD is unavailable (desktops without a battery, transient restarts).
+profile() { powerprofilesctl get 2>/dev/null || echo balanced; }
+
+swayidle_pid=""
+
+start() {
+    dpms=$(dpms_for "$current")
+    log "profile=$current lock=${LOCK_TIMEOUT}s dpms_off=${dpms}s"
+    # -w: wait for the resume event before running resume commands, so
+    # outputs come back on wake, not on the first keypress into darkness.
+    # mango-lock guards against the switchbind/before-sleep double-fire.
+    swayidle -w \
+        timeout "$LOCK_TIMEOUT" 'mango-lock' \
+        timeout "$dpms" 'wlopm --off \*' resume 'wlopm --on \*' \
+        before-sleep 'mango-lock -fork-on-lock' &
+    swayidle_pid=$!
+}
+
+stop() {
+    if [ -n "$swayidle_pid" ]; then
+        kill "$swayidle_pid" 2>/dev/null
+        wait "$swayidle_pid" 2>/dev/null
+        swayidle_pid=""
+    fi
+    # If swayidle dies with outputs off, nothing is left to turn them
+    # back on (idle events no longer reach it).  Restore them ourselves.
+    if wlopm --status 2>/dev/null | grep -q '[Oo]ff'; then
+        log "re-enabling outputs left off by previous swayidle"
+        wlopm --on '*'
+    fi
+}
+
+current=$(profile)
+start
+
+while true; do
+    # Block until PPD reports a profile change (or SIGNAL_WAIT passes,
+    # which acts as a periodic poll backstop).  Non-timeout failures
+    # (PPD restart, signal name changed) are fine: the profile re-read
+    # below is the source of truth either way.
+    timeout "$SIGNAL_WAIT" busctl --system wait \
+        "$PPD_SVC" "$PPD_PATH" "$PPD_IFACE" ActiveProfileChanged \
+        >/dev/null 2>&1
+    new=$(profile)
+    if [ "$new" != "$current" ]; then
+        log "profile changed: $current -> $new"
+        current="$new"
+        stop
+        start
+    fi
+done
