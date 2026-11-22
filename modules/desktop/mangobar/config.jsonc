@@ -86,11 +86,6 @@
   "clock#time": {
     "format": "%I:%M %p"
   },
-  "custom/power": {
-    "format": "",
-    "on-click": "wlogout",
-    "on-click-right": "sleep 0.1s && swaync-client -t -sw"
-  },
   "custom/apps": {
     "format": "",
     "on-click": "fuzzel"
@@ -98,6 +93,11 @@
   "custom/bluetooth": {
     "format": "󰂯",
     "on-click": "ghostty --class=bluetui --title=bluetui -e bluetui"
+  },
+  "custom/power": {
+    "format": "",
+    "on-click": "wlogout",
+    "on-click-right": "sleep 0.1s && swaync-client -t -sw"
   },
   "custom/wallpaper": {
     "format": "󰸉",
