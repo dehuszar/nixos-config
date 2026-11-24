@@ -19,8 +19,8 @@
 #    so `[grouped]` before `[group-index=0]` gives non-zero cards the dim
 #    border and card 0 the bright one.
 # 4. Colors are #RRGGBB / #RRGGBBAA only — mako has no rgba(). wallust's
-#    #020602 expands to #rrggbb, so append the alpha byte textually:
-#    `#020602dd` -> `#rrggbbdd`.
+#    #050407 expands to #rrggbb, so append the alpha byte textually:
+#    `#050407dd` -> `#rrggbbdd`.
 # =========================================================
 
 # ---- Geometry / placement -------------------------------------------
@@ -40,16 +40,16 @@ border-radius=12
 # JetBrainsMono Nerd Font is installed by modules/desktop/mangobar.nix, so the
 # family is already in the fontconfig cache at session start.
 font=JetBrainsMono Nerd Font:size=11
-text-color=#DCF97A
+text-color=#B6CAE2
 text-alignment=left
 
 # ---- Body -----------------------------------------------------------
 # Slight translucency to match mangobar's rgba(...,0.2) treatment.
 # format is left at mako's default `<b>%s</b>\n%b`; overriding it here would
 # also override the grouped/hidden variants, which mako derives separately.
-background-color=#020602dd
-border-color=#D5F174
-progress-color=over #687868
+background-color=#050407dd
+border-color=#A6BAD0
+progress-color=over #2F4744
 markup=1
 
 # ---- Behaviour ------------------------------------------------------
@@ -69,18 +69,18 @@ actions=1
 [urgency=critical]
 default-timeout=0
 ignore-timeout=1
-background-color=#371F19dd
-border-color=#371F19
+background-color=#323343dd
+border-color=#323343
 
 # Low urgency = terse, high-frequency updates: short and quiet.
 [urgency=low]
 default-timeout=2500
-background-color=#020602aa
-border-color=#879F2C
+background-color=#050407aa
+border-color=#6A7C91
 
 # Grouped cards get a dim border; ordering matters, so [grouped] must come
 # BEFORE [group-index=0] for the bright border to win on the first card.
 [grouped]
-border-color=#02060200
+border-color=#05040700
 [group-index=0]
-border-color=#799430
+border-color=#5A7769

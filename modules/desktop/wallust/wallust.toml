@@ -44,6 +44,11 @@ ghostty = { template = 'ghostty/wallust.conf', target = '~/.config/ghostty/wallu
 # nvim: the generated colorscheme installs its own inotify watcher, so
 # running instances re-apply automatically on rewrite — no hook needed.
 nvim = { template = 'nvim/colors/wallust.lua', target = '~/.config/nvim/colors/wallust.lua' }
+# mango: target is the repo copy symlinked into ~/.config/mango/theme.conf
+# (same trick as mako — a store path would be unwritable).  The existing
+# mango-config-watcher triggers `mmsg dispatch reload_config` on mtime
+# change, so no hook is needed here either.
+mango = { template = 'mango/theme.conf', target = '~/nix/nixos-config/modules/desktop/mango/theme.conf' }
 
 [hooks]
 # Commands run after wallust generates colors. Useful to avoid external

@@ -8,7 +8,7 @@
     font-family: "JetBrainsMono Nerd Font";
     font-size: 16px;
     font-weight: normal;
-    color: #DCF97A;
+    color: #B6CAE2;
     background-color: none;
     padding: 0px 10px;
     margin: 0;
@@ -16,7 +16,7 @@
 }
 
 #bar {
-    background-color: rgba(121,148,48, 0.2);
+    background-color: rgba(90,119,105, 0.2);
     margin: 4px 10px;
 }
 #bar.sel {
@@ -29,8 +29,8 @@
     margin: 0px 2px;
 }
 #tags.active {
-    background-color: #DCF97A;
-    color: #020602;
+    background-color: #B6CAE2;
+    color: #050407;
 }
 #tags.occupied {
     background-color: #585b70;
@@ -47,15 +47,15 @@
 
 /* Layout symbol */
 #layout {
-    background-color: #687868;
-    color: #020602;
+    background-color: #2F4744;
+    color: #050407;
     min-width: 34px;
     margin-left: 2px;
 }
 
 /* Tray */
 #tray {
-    background-color: rgba(104,120,104, 0.2);
+    background-color: rgba(47,71,68, 0.2);
     padding: 0px 12px;
 }
 

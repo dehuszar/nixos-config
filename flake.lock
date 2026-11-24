@@ -231,7 +231,7 @@
         "nixvim": "nixvim"
       },
       "locked": {
-        "lastModified": 1795489600,
+        "lastModified": 1795493977,
         "narHash": "sha256-0U338zqe6E+qceFu0I6WqyMkTaLq/syoPLlR0TVQ5pQ=",
         "path": "/home/sam/nix/nix-flakes/nixos-devtools",
         "type": "path"
