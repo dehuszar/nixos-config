@@ -31,6 +31,10 @@ mangobar = { template = 'mangobar/style.css', target = '~/nix/nixos-config/modul
 # Target is the repo copy that modules/desktop/mako.nix symlinks into
 # ~/.config/mako/config — NOT a store path, which wallust could not write.
 mako = { template = 'mako/config', target = '~/nix/nixos-config/modules/desktop/mako/config' }
+# cmus themes are plain `set color_*=N` files where N is an xterm-256 index
+# (NOT hex), so the template converts palette colors to the nearest 256-color
+# index itself.  `colorscheme wallust` picks it up; see the template header.
+cmus = { template = 'cmus/theme', target = '~/.config/cmus/wallust.theme' }
 
 [hooks]
 # Commands run after wallust generates colors. Useful to avoid external
@@ -40,3 +44,8 @@ mako = { template = 'mako/config', target = '~/nix/nixos-config/modules/desktop/
 # freshly rendered colors.  `|| true` keeps a missing daemon from failing the
 # whole palette run (wallust hooks are not fatal, but this is explicit).
 reload-mako = "makoctl reload || true"
+# Push fresh colors into a running cmus without a restart.  Note the capital
+# -C: `cmus-remote -c` is *clear playlist*, NOT colorscheme — the correct
+# incantation is the raw `colorscheme` command, which re-sources the theme
+# file wallust just rendered.  Fails harmlessly when cmus is not running.
+reload-cmus = "cmus-remote -C 'colorscheme wallust' >/dev/null 2>&1 || true"
