@@ -38,6 +38,12 @@ cmus = { template = 'cmus/theme', target = '~/.config/cmus/wallust.theme' }
 # fuzzel: whole ini is owned by the template.  No hook needed — fuzzel is
 # spawned fresh by mango's SUPER+space and re-reads the ini every launch.
 fuzzel = { template = 'fuzzel/fuzzel.ini', target = '~/.config/fuzzel/fuzzel.ini' }
+# ghostty: rendered as an include file (~/.config/ghostty/config needs the
+# one-time line `config-file = ./wallust.conf`).  Reloaded via SIGUSR2.
+ghostty = { template = 'ghostty/wallust.conf', target = '~/.config/ghostty/wallust.conf' }
+# nvim: the generated colorscheme installs its own inotify watcher, so
+# running instances re-apply automatically on rewrite — no hook needed.
+nvim = { template = 'nvim/colors/wallust.lua', target = '~/.config/nvim/colors/wallust.lua' }
 
 [hooks]
 # Commands run after wallust generates colors. Useful to avoid external
@@ -59,3 +65,7 @@ reload-cmus = "cmus-remote -C 'colorscheme wallust' >/dev/null 2>&1 || true"
 # click) — never as a dmenu pipe, which a kill would disrupt.  setsid detaches
 # it from wallust's process tree so a fresh launcher survives wallust exit.
 reload-fuzzel = "if pkill -x fuzzel >/dev/null 2>&1; then setsid fuzzel >/dev/null 2>&1 < /dev/null & fi"
+# ghostty's GTK app handles SIGUSR2 by re-reading its config (verified on
+# 1.3: the process survives the signal — default action would be to die).
+# The include file is re-read too.  Affects every window of every instance.
+reload-ghostty = "pkill -USR2 -x ghostty >/dev/null 2>&1 || true"
