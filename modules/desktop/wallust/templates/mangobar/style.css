@@ -50,6 +50,7 @@
     background-color: {{color3}};
     color: {{background}};
     min-width: 34px;
+    margin-left: 2px;
 }
 
 /* Tray */

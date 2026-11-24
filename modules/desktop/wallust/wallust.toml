@@ -35,6 +35,9 @@ mako = { template = 'mako/config', target = '~/nix/nixos-config/modules/desktop/
 # (NOT hex), so the template converts palette colors to the nearest 256-color
 # index itself.  `colorscheme wallust` picks it up; see the template header.
 cmus = { template = 'cmus/theme', target = '~/.config/cmus/wallust.theme' }
+# fuzzel: whole ini is owned by the template.  No hook needed — fuzzel is
+# spawned fresh by mango's SUPER+space and re-reads the ini every launch.
+fuzzel = { template = 'fuzzel/fuzzel.ini', target = '~/.config/fuzzel/fuzzel.ini' }
 
 [hooks]
 # Commands run after wallust generates colors. Useful to avoid external
@@ -49,3 +52,10 @@ reload-mako = "makoctl reload || true"
 # incantation is the raw `colorscheme` command, which re-sources the theme
 # file wallust just rendered.  Fails harmlessly when cmus is not running.
 reload-cmus = "cmus-remote -C 'colorscheme wallust' >/dev/null 2>&1 || true"
+# fuzzel reads its ini only at startup and has no reload signal or socket —
+# the only way to re-theme an *open* instance is to restart it.  pkill gates
+# the relaunch: nothing happens when fuzzel isn't running.  Safe here because
+# fuzzel is only ever spawned interactively (mango SUPER+space, mangobar
+# click) — never as a dmenu pipe, which a kill would disrupt.  setsid detaches
+# it from wallust's process tree so a fresh launcher survives wallust exit.
+reload-fuzzel = "if pkill -x fuzzel >/dev/null 2>&1; then setsid fuzzel >/dev/null 2>&1 < /dev/null & fi"
