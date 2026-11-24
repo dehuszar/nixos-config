@@ -139,6 +139,7 @@ in
     ./modules/desktop/mango.nix
     ./modules/desktop/mako.nix
     ./modules/desktop/mangobar.nix
+    ./modules/desktop/ghostty.nix
     ./modules/desktop/wallust.nix
     ./modules/desktop/vm-resize.nix
     inputs.hashistack.homeManagerModules.controller

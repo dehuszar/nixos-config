@@ -1,0 +1,11 @@
+# ~/.config/ghostty/config — repo-owned (symlinked by modules/desktop/ghostty.nix)
+#
+# Non-color settings live here; ALL colors (including opacity) come from
+# the wallust-rendered include below.  Do NOT add `background =`, `palette =`
+# or `theme =` lines here — the rendered include is the single color source.
+#
+# Rendered by: ~/.config/wallust/templates/ghostty/wallust.conf
+# Reloaded by: wallust hook `reload-ghostty` (SIGUSR2) within a second of
+# any wallpaper switch.
+
+config-file = ./wallust.conf

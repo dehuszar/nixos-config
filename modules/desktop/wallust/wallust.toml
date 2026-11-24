@@ -38,9 +38,13 @@ cmus = { template = 'cmus/theme', target = '~/.config/cmus/wallust.theme' }
 # fuzzel: whole ini is owned by the template.  No hook needed — fuzzel is
 # spawned fresh by mango's SUPER+space and re-reads the ini every launch.
 fuzzel = { template = 'fuzzel/fuzzel.ini', target = '~/.config/fuzzel/fuzzel.ini' }
-# ghostty: rendered as an include file (~/.config/ghostty/config needs the
-# one-time line `config-file = ./wallust.conf`).  Reloaded via SIGUSR2.
+# ghostty: include file rendered next to the repo-owned ~/.config/ghostty/
+# config (modules/desktop/ghostty.nix symlinks it; it just says
+# `config-file = ./wallust.conf`).  Reloaded via SIGUSR2.
 ghostty = { template = 'ghostty/wallust.conf', target = '~/.config/ghostty/wallust.conf' }
+# obsidian: replaces the Noctalia community template.  Obsidian watches its
+# snippets dir and re-applies on change — no hook.
+obsidian = { template = 'obsidian/snippet.css', target = '~/Documents/Thoughts and Designs/.obsidian/snippets/wallust.css' }
 # nvim: the generated colorscheme installs its own inotify watcher, so
 # running instances re-apply automatically on rewrite — no hook needed.
 nvim = { template = 'nvim/colors/wallust.lua', target = '~/.config/nvim/colors/wallust.lua' }
@@ -48,6 +52,9 @@ nvim = { template = 'nvim/colors/wallust.lua', target = '~/.config/nvim/colors/w
 # (same trick as mako — a store path would be unwritable).  The existing
 # mango-config-watcher triggers `mmsg dispatch reload_config` on mtime
 # change, so no hook is needed here either.
+# Noctalia's "Noctalia Theme" output file that used to live here is
+# overwritten below; its key set (known-parseable by our locked mango)
+# is what the template reproduces.
 mango = { template = 'mango/theme.conf', target = '~/nix/nixos-config/modules/desktop/mango/theme.conf' }
 
 [hooks]
