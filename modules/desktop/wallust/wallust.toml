@@ -80,4 +80,13 @@ reload-fuzzel = "if pkill -x fuzzel >/dev/null 2>&1; then setsid fuzzel >/dev/nu
 # ghostty's GTK app handles SIGUSR2 by re-reading its config (verified on
 # 1.3: the process survives the signal — default action would be to die).
 # The include file is re-read too.  Affects every window of every instance.
-reload-ghostty = "pkill -USR2 -x ghostty >/dev/null 2>&1 || true"
+#
+# IMPORTANT (host-discovered): the NixOS package uses wrapGAppsHook4, so the
+# live process is the wrapped binary `.ghostty-wrapped`, and the kernel
+# TRUNCATES comm to 15 chars: `.ghostty-wrappe`.  Exact-match (-x) can never
+# work on NixOS, and plain -x ghostty explained matches=0 on the host.  We
+# use substring matching on the (15-char) process name WITHOUT -x/-f: it
+# catches both `ghostty` and `.ghostty-wrappe`, and cannot match the hook's
+# own sh process (that would require -f).  Log line is temporary; delete the
+# echo once trusted.
+reload-ghostty = "N=$(pgrep -c ghostty 2>/dev/null); pkill -USR2 ghostty >/dev/null 2>&1; echo \"$(date -Is) hook-fired ghostty-pids=${N:-0}\" >> ~/.cache/wallust/ghostty-hook.log"
