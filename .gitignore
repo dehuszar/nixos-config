@@ -16,3 +16,12 @@ modules/home/quickshell-reference/
 sources/*
 !sources/README.md
 *.ptq
+
+# wallust-rendered theme outputs (templates live in
+# modules/desktop/wallust/templates/; the rendered files are runtime
+# symlink targets rewritten on every wallpaper switch — keeping them
+# untracked avoids a perpetually dirty tree).  wallust.nix's activation
+# creates empty placeholders on a fresh clone until the first render.
+modules/desktop/mako/config
+modules/desktop/mango/theme.conf
+modules/desktop/mangobar/style.css

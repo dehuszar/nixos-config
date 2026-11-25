@@ -8,8 +8,8 @@
 # — upstream docs explicitly recommend swaync/dunst/mako and only implement
 # *idle* reminders internally.
 #
-# Theming: the committed config in ./mako/config is a wallust TEMPLATE output.
-# Do not hand-edit generated colors; edit
+# Theming: ./mako/config is a wallust TEMPLATE output (rendered, untracked —
+# see .gitignore).  Do not hand-edit generated colors; edit
 #   modules/desktop/wallust/templates/mako/config
 # then re-run wallust (its `mako` hook issues `makoctl reload`).
 {
@@ -33,7 +33,9 @@
 
   # Symlink the repo config, same pattern as modules/desktop/mangobar.nix:
   # direct link (bypassing the store) so wallust can rewrite the repo file
-  # in place and mako picks it up on reload.
+  # in place and mako picks it up on reload.  The file itself is GENERATED
+  # BY WALLUST (gitignored) — never hand-edit; its template lives at
+  # modules/desktop/wallust/templates/mako/config.
   home.activation.mako-config = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     $DRY_RUN_CMD mkdir -p "$HOME/.config/mako"
     $DRY_RUN_CMD ln -sf "$HOME/nix/nixos-config/modules/desktop/mako/config" "$HOME/.config/mako/config"
