@@ -58,12 +58,15 @@ let
   };
 
   # GitHub release assets are stable, public, and need no auth, so fetchurl is
-  # enough here — unlike pianoteq / vcvrack / osci-installer, whose installers
-  # live in the gitignored sources/ because upstream gates those downloads.
-  # (Once the .AppImage is in the store, rebuilds are network-free anyway; if
-  # you ever need a first build on an air-gapped box, this same `src` can be
-  # swapped for `builtins.path` over a file in sources/, which needs the
-  # `--impure` that `make switch` already passes.)
+  # enough here — unlike the gated-installers packages (pianoteq, vcvrack,
+  # osci-installer...), which read blobs from a *per-flake* gitignored
+  # sources/ dir next to their consumer.  Convention: every flake/config
+  # that needs locally-supplied proprietary installers owns its own
+  # sources/ (this repo: nixos-config/sources/; audio stack:
+  # ../nix-flakes/nixos-recording/sources/).  Once an .AppImage is in the
+  # store, rebuilds are network-free; for a first build on an air-gapped
+  # box this `src` can be swapped for `builtins.path` over a file in
+  # ./sources/, which needs the `--impure` that `make switch` passes.)
 in
 appimageTools.wrapType2 (finalAttrs: {
   inherit pname version src;

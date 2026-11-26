@@ -13,8 +13,6 @@ result-*
 modules/home/quickshell-reference/
 
 # Proprietary binaries (downloaded manually)
-sources/*
-!sources/README.md
 *.ptq
 
 # wallust-rendered theme outputs (templates live in
@@ -25,3 +23,8 @@ sources/*
 modules/desktop/mako/config
 modules/desktop/mango/theme.conf
 modules/desktop/mangobar/style.css
+
+# locally-downloaded proprietary installers owned by THIS config (not
+# the recording stack — those live in nix-flakes/nixos-recording/sources/)
+sources/*
+!sources/README.md

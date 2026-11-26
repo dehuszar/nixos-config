@@ -296,7 +296,7 @@ nix eval .#nixosConfigurations.vm.config.virtualisation.qemu.options
 | `modules/desktop/mango.nix` | Home Manager mangowm config (settings + bindings) |
 | `modules/desktop/vm-resize.nix` | VM-only auto-resize watcher (event-driven) |
 | `modules/disko.nix` | Declarative disk layout: GPT + LUKS + ext4 (real hardware) |
-| `bitwig.nix` | Imported home-manager module (packages) |
-| `Makefile` | `build`, `build-vm`, `check`, `run`, `run-cli` |
+| *nix-flakes/nixos-recording* | Audio/recording stack (Bitwig, yabridge, Pianoteq, u-he, sosci, VCV) — separate flake, imported here |
+| `Makefile` | `build`, `switch`, `build-vm`, `check`, `update`, `prune` |
 | `install.sh` | Interactive installer for the NixOS minimal ISO |
 | `INSTALL.md` | One-page installation guide for the minimal ISO |

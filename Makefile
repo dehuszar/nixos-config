@@ -13,19 +13,8 @@ prune:
 		--profile /nix/var/nix/profiles/system \
 		--delete-generations +10
 
-# --- Proprietary sources ---------------------------------------------------
-#
-# Modartt uses expiring session-scoped download URLs, so the tarball must be
-# downloaded manually.  Place it in sources/ then run make sources-prefetch.
-
-sources/pianoteq_setup_v924.tar.xz:
-	@echo "Download pianoteq_setup_v924.tar.xz from modartt.com"
-	@echo "  → https://www.modartt.com/download?file=pianoteq_setup_v924.tar.xz"
-	@echo "and place it in sources/"
-	@exit 1
-
-sources-prefetch: sources/pianoteq_setup_v924.tar.xz
-	nix-prefetch-url file://$$(pwd)/$<
+# Maintenance targets for the audio stack (proprietary sources, Bitwig
+# version bumps, smoke tests) live in ../nix-flakes/nixos-recording/Makefile.
 
 # --- Installation helpers ---------------------------------------------------
 #
