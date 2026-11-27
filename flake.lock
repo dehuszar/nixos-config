@@ -337,8 +337,8 @@
         ]
       },
       "locked": {
-        "lastModified": 1795817757,
-        "narHash": "sha256-3nDbtOVRcMN6yZnwd7q0UXbPOttZiBl3uO8N0pHOxTE=",
+        "lastModified": 1795818021,
+        "narHash": "sha256-IykRw6VOCZTr/pHdlAPUxg3EhQXY+EawAuym/gAPmYM=",
         "path": "/home/sam/nix/nix-flakes/nixos-recording",
         "type": "path"
       },
